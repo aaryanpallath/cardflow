@@ -80,9 +80,10 @@ it is kept so that slower in-flight requests finish instead of being cut off.
 - **Docker**: multi-stage build, JRE-only runtime image running as a non-root user.
 - **Jenkins** (`Jenkinsfile`): tests (with JUnit reporting) → image build → `terraform fmt`/`validate` →
   optional deploy, which loads the image into kind, applies a separate `cardflow-ci` stack with Terraform and
-  checks the new version is serving. `scripts/jenkins-local.sh` starts a throwaway Jenkins controller in Docker
-  (configured as code, bound to localhost, random admin password per run) and runs the pipeline on the
-  committed `main` branch.
+  checks the new version is serving. `scripts/jenkins-local.sh` starts a Jenkins controller in Docker
+  (configured as code, bound to localhost, random admin password per run, build history and the CI stack's
+  Terraform state kept in a Docker volume) and runs the pipeline on the committed `main` branch;
+  [`results/jenkins-console.txt`](results/jenkins-console.txt) is the log of a passing run with deploy.
 - **GitHub Actions** (`.github/workflows/ci.yml`): tests, Terraform checks, and an end-to-end job that creates
   a kind cluster, deploys with Terraform and runs `scripts/smoke.sh`.
 

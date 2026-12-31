@@ -8,7 +8,9 @@ jenkins:
         - id: admin
           # Generated per run by scripts/jenkins-local.sh; never stored in the repo.
           password: ${JENKINS_ADMIN_PASSWORD}
-  authorizationStrategy: loggedInUsersCanDoAnything
+  authorizationStrategy:
+    loggedInUsersCanDoAnything:
+      allowAnonymousRead: false
 jobs:
   - script: >
       pipelineJob('cardflow') {

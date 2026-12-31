@@ -7,7 +7,7 @@ import org.springframework.context.annotation.Bean
 import java.time.Clock
 
 @SpringBootApplication
-@EnableConfigurationProperties(RuleSettings::class)
+@EnableConfigurationProperties(RuleSettings::class, ApiKeySettings::class)
 class CardflowApplication {
     @Bean
     fun clock(): Clock = Clock.systemUTC()

@@ -45,6 +45,23 @@ resource "kubernetes_secret_v1" "db" {
   }
 }
 
+resource "random_password" "api_key" {
+  for_each = toset(["issuer", "merchant"])
+  length   = 40
+  special  = false
+}
+
+resource "kubernetes_secret_v1" "api_keys" {
+  metadata {
+    name      = "cardflow-api-keys"
+    namespace = kubernetes_namespace_v1.cardflow.metadata[0].name
+  }
+  data = {
+    issuer   = random_password.api_key["issuer"].result
+    merchant = random_password.api_key["merchant"].result
+  }
+}
+
 # ---------------------------------------------------------------- PostgreSQL
 
 resource "kubernetes_service_v1" "db" {
@@ -202,6 +219,24 @@ resource "kubernetes_deployment_v1" "api" {
               secret_key_ref {
                 name = kubernetes_secret_v1.db.metadata[0].name
                 key  = "password"
+              }
+            }
+          }
+          env {
+            name = "ISSUER_API_KEY"
+            value_from {
+              secret_key_ref {
+                name = kubernetes_secret_v1.api_keys.metadata[0].name
+                key  = "issuer"
+              }
+            }
+          }
+          env {
+            name = "MERCHANT_API_KEY"
+            value_from {
+              secret_key_ref {
+                name = kubernetes_secret_v1.api_keys.metadata[0].name
+                key  = "merchant"
               }
             }
           }

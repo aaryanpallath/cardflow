@@ -16,14 +16,26 @@ import java.util.UUID
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-@SpringBootTest
+private const val ISSUER = "test-issuer-key"
+private const val MERCHANT = "test-merchant-key"
+
+@SpringBootTest(properties = ["cardflow.security.issuer-key=$ISSUER", "cardflow.security.merchant-key=$MERCHANT"])
 @AutoConfigureMockMvc
 @Import(TestcontainersConfig::class)
 class ApiIntegrationTest {
     @Autowired lateinit var mvc: MockMvc
 
-    private fun postJson(url: String, body: String = "{}"): ResultActions =
-        mvc.perform(post(url).contentType(MediaType.APPLICATION_JSON).content(body))
+    private fun postJson(url: String, body: String = "{}", key: String? = ISSUER): ResultActions {
+        val req = post(url).contentType(MediaType.APPLICATION_JSON).content(body)
+        if (key != null) req.header("X-Api-Key", key)
+        return mvc.perform(req)
+    }
+
+    private fun getAs(url: String, key: String? = ISSUER): ResultActions {
+        val req = get(url)
+        if (key != null) req.header("X-Api-Key", key)
+        return mvc.perform(req)
+    }
 
     private fun newCard(limitCents: Long = 100_00): String {
         val res = postJson("/api/cards", """{"holder":"Ada","creditLimitCents":$limitCents}""")
@@ -35,10 +47,11 @@ class ApiIntegrationTest {
         postJson(
             "/api/authorizations",
             """{"cardId":"$card","idempotencyKey":"$key","amountCents":$amount,"merchant":"Corner Market","mcc":"$mcc"}""",
+            key = MERCHANT,
         )
 
     private fun available(card: String): Long {
-        val res = mvc.perform(get("/api/cards/$card")).andExpect(status().isOk).andReturn().response.contentAsString
+        val res = getAs("/api/cards/$card").andExpect(status().isOk).andReturn().response.contentAsString
         return (JsonPath.read<Number>(res, "$.availableCents")).toLong()
     }
 
@@ -112,7 +125,7 @@ class ApiIntegrationTest {
         authorize(card, 0).andExpect(status().isBadRequest)
         authorize(card, 1_00, mcc = "12").andExpect(status().isBadRequest)
         authorize(UUID.randomUUID().toString(), 1_00).andExpect(status().isNotFound)
-        mvc.perform(get("/api/authorizations/${UUID.randomUUID()}")).andExpect(status().isNotFound)
+        getAs("/api/authorizations/${UUID.randomUUID()}").andExpect(status().isNotFound)
     }
 
     @Test
@@ -120,14 +133,39 @@ class ApiIntegrationTest {
         val card = newCard()
         authorize(card, 1_00, key = "h-1")
         authorize(card, 2_00, key = "h-2")
-        mvc.perform(get("/api/cards/$card/authorizations"))
+        getAs("/api/cards/$card/authorizations")
             .andExpect(jsonPath("$.length()").value(2))
             .andExpect(jsonPath("$[0].idempotencyKey").value("h-2"))
     }
 
     @Test
     fun `readiness and liveness probes are up`() {
-        mvc.perform(get("/actuator/health/readiness")).andExpect(status().isOk)
-        mvc.perform(get("/actuator/health/liveness")).andExpect(status().isOk)
+        getAs("/actuator/health/readiness", key = null).andExpect(status().isOk)
+        getAs("/actuator/health/liveness", key = null).andExpect(status().isOk)
+    }
+
+    @Test
+    fun `calls without a valid key are rejected`() {
+        postJson("/api/cards", """{"holder":"Eve","creditLimitCents":100}""", key = null).andExpect(status().isUnauthorized)
+        postJson("/api/cards", """{"holder":"Eve","creditLimitCents":100}""", key = "wrong").andExpect(status().isUnauthorized)
+        getAs("/api/cards/${UUID.randomUUID()}", key = null).andExpect(status().isUnauthorized)
+        getAs("/actuator/env", key = ISSUER).andExpect(status().isForbidden)
+    }
+
+    @Test
+    fun `merchants can only submit authorizations and issuers cannot submit them`() {
+        val card = newCard()
+        postJson("/api/cards", """{"holder":"Eve","creditLimitCents":100}""", key = MERCHANT).andExpect(status().isForbidden)
+        getAs("/api/cards/$card", key = MERCHANT).andExpect(status().isForbidden)
+        postJson("/api/cards/$card/unfreeze", key = MERCHANT).andExpect(status().isForbidden)
+        val res = authorize(card, 5_00).andExpect(status().isCreated).andReturn().response.contentAsString
+        val id: String = JsonPath.read(res, "$.id")
+        postJson("/api/authorizations/$id/reversal", key = MERCHANT).andExpect(status().isForbidden)
+        getAs("/api/authorizations/$id", key = MERCHANT).andExpect(status().isForbidden)
+        postJson(
+            "/api/authorizations",
+            """{"cardId":"$card","idempotencyKey":"x","amountCents":100,"merchant":"M","mcc":"5411"}""",
+            key = ISSUER,
+        ).andExpect(status().isForbidden)
     }
 }

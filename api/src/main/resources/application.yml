@@ -30,6 +30,10 @@ management:
 
 cardflow:
   version: ${APP_VERSION:dev}
+  security:
+    # No defaults: without these environment variables the API rejects every call.
+    issuer-key: ${ISSUER_API_KEY:}
+    merchant-key: ${MERCHANT_API_KEY:}
   rules:
     blocked-mccs: ["7995"]
     velocity-max-approvals: 5

@@ -12,6 +12,7 @@ Standard library only. Usage:
 from __future__ import annotations
 
 import argparse
+import base64
 import json
 import random
 import subprocess
@@ -39,10 +40,25 @@ CONFIGS = [
 ]
 
 
-def http(method: str, url: str, body: dict | None = None, timeout: float = 5.0) -> tuple[int, bytes]:
+KEYS: dict[str, str] = {}
+
+
+def load_keys() -> None:
+    """Read the API keys Terraform generated from the cluster Secret."""
+    for role in ("issuer", "merchant"):
+        out = subprocess.run(["kubectl", "--context", "kind-cardflow", "-n", "cardflow", "get", "secret",
+                              "cardflow-api-keys", "-o", f"jsonpath={{.data.{role}}}"],
+                             check=True, capture_output=True, text=True).stdout
+        KEYS[role] = base64.b64decode(out).decode()
+
+
+def http(method: str, url: str, body: dict | None = None, timeout: float = 5.0,
+         role: str | None = None) -> tuple[int, bytes]:
     data = json.dumps(body).encode() if body is not None else None
-    req = urllib.request.Request(url, data=data, method=method,
-                                 headers={"Content-Type": "application/json", "Connection": "close"})
+    headers = {"Content-Type": "application/json", "Connection": "close"}
+    if role:
+        headers["X-Api-Key"] = KEYS[role]
+    req = urllib.request.Request(url, data=data, method=method, headers=headers)
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             return resp.status, resp.read()
@@ -81,7 +97,8 @@ def wait_healthy(base: str, seconds: float = 120) -> None:
 def create_cards(base: str, n: int) -> list[str]:
     ids = []
     for i in range(n):
-        status, body = http("POST", f"{base}/api/cards", {"holder": f"load-{i}", "creditLimitCents": 100_000_000})
+        status, body = http("POST", f"{base}/api/cards", {"holder": f"load-{i}", "creditLimitCents": 100_000_000},
+                            role="issuer")
         if status != 201:
             raise RuntimeError(f"card create failed: {status} {body[:200]!r}")
         ids.append(json.loads(body)["id"])
@@ -106,7 +123,7 @@ def run_trial(base: str, cards: list[str], rate: float, workers: int) -> dict:
                     "amountCents": random.randint(100, 5000), "merchant": "Load Test", "mcc": "5411"}
             t0 = time.monotonic()
             try:
-                status, _ = http("POST", f"{base}/api/authorizations", body)
+                status, _ = http("POST", f"{base}/api/authorizations", body, role="merchant")
                 key = "ok" if 200 <= status < 300 else f"http_{status}"
             except (urllib.error.URLError, ConnectionError, TimeoutError, OSError) as e:
                 reason = getattr(e, "reason", e)
@@ -153,6 +170,7 @@ def main() -> int:
     for name, flags in CONFIGS:
         print(f"== {name}", flush=True)
         apply_config(flags)
+        load_keys()
         wait_healthy(args.base)
         cards = create_cards(args.base, 200)
         for trial in range(1, args.trials + 1):

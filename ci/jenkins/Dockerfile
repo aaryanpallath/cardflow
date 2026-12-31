@@ -8,8 +8,8 @@ USER root
 COPY --from=dockercli /usr/local/bin/docker /usr/local/bin/docker
 COPY --from=tf /bin/terraform /usr/local/bin/terraform
 ARG TARGETARCH
-RUN curl -fsSLo /usr/local/bin/kind "https://kind.sigs.k8s.io/dl/v0.27.0/kind-linux-${TARGETARCH}" \
- && curl -fsSLo /usr/local/bin/kubectl "https://dl.k8s.io/release/v1.32.3/bin/linux/${TARGETARCH}/kubectl" \
+RUN curl -fsSLo /usr/local/bin/kind "https://kind.sigs.k8s.io/dl/v0.33.0/kind-linux-${TARGETARCH}" \
+ && curl -fsSLo /usr/local/bin/kubectl "https://dl.k8s.io/release/v1.37.0/bin/linux/${TARGETARCH}/kubectl" \
  && chmod +x /usr/local/bin/kind /usr/local/bin/kubectl
 RUN jenkins-plugin-cli --plugins workflow-aggregator git junit configuration-as-code job-dsl
 COPY casc.yaml /usr/share/jenkins/casc.yaml

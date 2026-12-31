@@ -1,0 +1,29 @@
+jenkins:
+  systemMessage: "cardflow local CI"
+  numExecutors: 1
+  securityRealm:
+    local:
+      allowsSignup: false
+      users:
+        - id: admin
+          # Generated per run by scripts/jenkins-local.sh; never stored in the repo.
+          password: ${JENKINS_ADMIN_PASSWORD}
+  authorizationStrategy: loggedInUsersCanDoAnything
+jobs:
+  - script: >
+      pipelineJob('cardflow') {
+        parameters {
+          booleanParam('DEPLOY', false, 'Load the image into kind and terraform apply')
+        }
+        definition {
+          cpsScm {
+            scm {
+              git {
+                remote { url('file:///repo') }
+                branch('*/main')
+              }
+            }
+            scriptPath('Jenkinsfile')
+          }
+        }
+      }

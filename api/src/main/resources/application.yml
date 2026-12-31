@@ -1,0 +1,36 @@
+spring:
+  application:
+    name: cardflow
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/cardflow}
+    username: ${DB_USER:cardflow}
+    password: ${DB_PASSWORD:}
+    hikari:
+      maximum-pool-size: 20
+  lifecycle:
+    # Upper bound on draining in-flight requests after SIGTERM when server.shutdown=graceful.
+    timeout-per-shutdown-phase: 20s
+
+server:
+  # "graceful" finishes in-flight requests on SIGTERM; "immediate" drops them. Set per deployment.
+  shutdown: ${SERVER_SHUTDOWN:graceful}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      group:
+        readiness:
+          include: readinessState,db
+
+cardflow:
+  version: ${APP_VERSION:dev}
+  rules:
+    blocked-mccs: ["7995"]
+    velocity-max-approvals: 5
+    velocity-window-seconds: 60

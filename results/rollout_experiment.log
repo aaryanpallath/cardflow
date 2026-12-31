@@ -1,0 +1,23 @@
+== minimal (no probes, no preStop, immediate shutdown)
+   trial 1: 153/881 failed (17.367%), rollout 1.8 s, p99 642.7 ms, {'ok': 728, 'error_ConnectionResetError': 127, 'error_RemoteDisconnected': 1, 'error_timeout': 25}
+   trial 2: 132/875 failed (15.086%), rollout 2.0 s, p99 505.9 ms, {'ok': 743, 'error_ConnectionResetError': 105, 'error_timeout': 27}
+   trial 3: 178/1090 failed (16.33%), rollout 1.8 s, p99 281.7 ms, {'ok': 912, 'error_ConnectionResetError': 152, 'error_RemoteDisconnected': 1, 'error_timeout': 25}
+== + readiness/startup probes, maxUnavailable=0
+   trial 1: 59/2064 failed (2.859%), rollout 13.7 s, p99 69.3 ms, {'ok': 2005, 'error_timeout': 53, 'error_RemoteDisconnected': 1, 'error_ConnectionResetError': 5}
+   trial 2: 49/2219 failed (2.208%), rollout 13.6 s, p99 18.6 ms, {'ok': 2170, 'error_RemoteDisconnected': 1, 'error_ConnectionResetError': 1, 'error_timeout': 47}
+   trial 3: 57/2150 failed (2.651%), rollout 13.6 s, p99 21.4 ms, {'ok': 2093, 'error_timeout': 51, 'error_ConnectionResetError': 6}
+== + 5 s preStop delay
+   trial 1: 2/2389 failed (0.084%), rollout 13.6 s, p99 22.8 ms, {'ok': 2387, 'error_timeout': 2}
+   trial 2: 0/2372 failed (0.0%), rollout 13.4 s, p99 19.1 ms, {'ok': 2372}
+   trial 3: 0/2370 failed (0.0%), rollout 13.4 s, p99 19.6 ms, {'ok': 2370}
+== + graceful shutdown (final config)
+   trial 1: 0/2384 failed (0.0%), rollout 13.5 s, p99 20.3 ms, {'ok': 2384}
+   trial 2: 0/2377 failed (0.0%), rollout 13.5 s, p99 15.5 ms, {'ok': 2377}
+   trial 3: 0/2380 failed (0.0%), rollout 13.5 s, p99 38.9 ms, {'ok': 2380}
+
+| Configuration | Requests | Failed | Failure rate |
+|---|---:|---:|---:|
+| minimal (no probes, no preStop, immediate shutdown) | 2,846 | 463 | 16.27% |
+| + readiness/startup probes, maxUnavailable=0 | 6,433 | 165 | 2.56% |
+| + 5 s preStop delay | 7,131 | 2 | 0.03% |
+| + graceful shutdown (final config) | 7,141 | 0 | 0.00% |

@@ -1,0 +1,228 @@
+{
+  "rate_per_s": 100.0,
+  "workers": 32,
+  "trials": 3,
+  "results": [
+    {
+      "total": 881,
+      "failed": 153,
+      "failure_pct": 17.367,
+      "rollout_seconds": 1.8,
+      "p99_ms": 642.7,
+      "outcomes": {
+        "ok": 728,
+        "error_ConnectionResetError": 127,
+        "error_RemoteDisconnected": 1,
+        "error_timeout": 25
+      },
+      "config": "minimal (no probes, no preStop, immediate shutdown)",
+      "flags": {
+        "readiness_probe": "false",
+        "prestop_delay_seconds": "0",
+        "graceful_shutdown": "false"
+      },
+      "trial": 1
+    },
+    {
+      "total": 875,
+      "failed": 132,
+      "failure_pct": 15.086,
+      "rollout_seconds": 2.0,
+      "p99_ms": 505.9,
+      "outcomes": {
+        "ok": 743,
+        "error_ConnectionResetError": 105,
+        "error_timeout": 27
+      },
+      "config": "minimal (no probes, no preStop, immediate shutdown)",
+      "flags": {
+        "readiness_probe": "false",
+        "prestop_delay_seconds": "0",
+        "graceful_shutdown": "false"
+      },
+      "trial": 2
+    },
+    {
+      "total": 1090,
+      "failed": 178,
+      "failure_pct": 16.33,
+      "rollout_seconds": 1.8,
+      "p99_ms": 281.7,
+      "outcomes": {
+        "ok": 912,
+        "error_ConnectionResetError": 152,
+        "error_RemoteDisconnected": 1,
+        "error_timeout": 25
+      },
+      "config": "minimal (no probes, no preStop, immediate shutdown)",
+      "flags": {
+        "readiness_probe": "false",
+        "prestop_delay_seconds": "0",
+        "graceful_shutdown": "false"
+      },
+      "trial": 3
+    },
+    {
+      "total": 2064,
+      "failed": 59,
+      "failure_pct": 2.859,
+      "rollout_seconds": 13.7,
+      "p99_ms": 69.3,
+      "outcomes": {
+        "ok": 2005,
+        "error_timeout": 53,
+        "error_RemoteDisconnected": 1,
+        "error_ConnectionResetError": 5
+      },
+      "config": "+ readiness/startup probes, maxUnavailable=0",
+      "flags": {
+        "readiness_probe": "true",
+        "prestop_delay_seconds": "0",
+        "graceful_shutdown": "false"
+      },
+      "trial": 1
+    },
+    {
+      "total": 2219,
+      "failed": 49,
+      "failure_pct": 2.208,
+      "rollout_seconds": 13.6,
+      "p99_ms": 18.6,
+      "outcomes": {
+        "ok": 2170,
+        "error_RemoteDisconnected": 1,
+        "error_ConnectionResetError": 1,
+        "error_timeout": 47
+      },
+      "config": "+ readiness/startup probes, maxUnavailable=0",
+      "flags": {
+        "readiness_probe": "true",
+        "prestop_delay_seconds": "0",
+        "graceful_shutdown": "false"
+      },
+      "trial": 2
+    },
+    {
+      "total": 2150,
+      "failed": 57,
+      "failure_pct": 2.651,
+      "rollout_seconds": 13.6,
+      "p99_ms": 21.4,
+      "outcomes": {
+        "ok": 2093,
+        "error_timeout": 51,
+        "error_ConnectionResetError": 6
+      },
+      "config": "+ readiness/startup probes, maxUnavailable=0",
+      "flags": {
+        "readiness_probe": "true",
+        "prestop_delay_seconds": "0",
+        "graceful_shutdown": "false"
+      },
+      "trial": 3
+    },
+    {
+      "total": 2389,
+      "failed": 2,
+      "failure_pct": 0.084,
+      "rollout_seconds": 13.6,
+      "p99_ms": 22.8,
+      "outcomes": {
+        "ok": 2387,
+        "error_timeout": 2
+      },
+      "config": "+ 5 s preStop delay",
+      "flags": {
+        "readiness_probe": "true",
+        "prestop_delay_seconds": "5",
+        "graceful_shutdown": "false"
+      },
+      "trial": 1
+    },
+    {
+      "total": 2372,
+      "failed": 0,
+      "failure_pct": 0.0,
+      "rollout_seconds": 13.4,
+      "p99_ms": 19.1,
+      "outcomes": {
+        "ok": 2372
+      },
+      "config": "+ 5 s preStop delay",
+      "flags": {
+        "readiness_probe": "true",
+        "prestop_delay_seconds": "5",
+        "graceful_shutdown": "false"
+      },
+      "trial": 2
+    },
+    {
+      "total": 2370,
+      "failed": 0,
+      "failure_pct": 0.0,
+      "rollout_seconds": 13.4,
+      "p99_ms": 19.6,
+      "outcomes": {
+        "ok": 2370
+      },
+      "config": "+ 5 s preStop delay",
+      "flags": {
+        "readiness_probe": "true",
+        "prestop_delay_seconds": "5",
+        "graceful_shutdown": "false"
+      },
+      "trial": 3
+    },
+    {
+      "total": 2384,
+      "failed": 0,
+      "failure_pct": 0.0,
+      "rollout_seconds": 13.5,
+      "p99_ms": 20.3,
+      "outcomes": {
+        "ok": 2384
+      },
+      "config": "+ graceful shutdown (final config)",
+      "flags": {
+        "readiness_probe": "true",
+        "prestop_delay_seconds": "5",
+        "graceful_shutdown": "true"
+      },
+      "trial": 1
+    },
+    {
+      "total": 2377,
+      "failed": 0,
+      "failure_pct": 0.0,
+      "rollout_seconds": 13.5,
+      "p99_ms": 15.5,
+      "outcomes": {
+        "ok": 2377
+      },
+      "config": "+ graceful shutdown (final config)",
+      "flags": {
+        "readiness_probe": "true",
+        "prestop_delay_seconds": "5",
+        "graceful_shutdown": "true"
+      },
+      "trial": 2
+    },
+    {
+      "total": 2380,
+      "failed": 0,
+      "failure_pct": 0.0,
+      "rollout_seconds": 13.5,
+      "p99_ms": 38.9,
+      "outcomes": {
+        "ok": 2380
+      },
+      "config": "+ graceful shutdown (final config)",
+      "flags": {
+        "readiness_probe": "true",
+        "prestop_delay_seconds": "5",
+        "graceful_shutdown": "true"
+      },
+      "trial": 3
+    }
+  ]
+}
